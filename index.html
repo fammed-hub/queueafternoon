@@ -69,7 +69,7 @@ footer{display:flex;align-items:center;justify-content:space-between;padding:0 3
 
   <main>
     <section class="panel now" id="nowPanel">
-      <div class="ptitle">บัตรคิวสีชมพูหมายเลข</div>
+      <div class="ptitle">บัตรคิวสีฟ้าหมายเลข</div>
       <div class="nowbody"><div id="now">-</div></div>
     </section>
     <section class="panel done">
@@ -96,7 +96,7 @@ var SHEET_ID = sheetId(P.get("id")) || DEFAULT_SHEET_ID;
 var TAB = P.get("tab") || DEFAULT_TAB;
 var HOSPITAL_NAME = "ศูนย์การแพทย์กาญจนาภิเษก";   // ชื่อ รพ. ที่แสดงบนหัวจอ
 var DEPARTMENT = "แผนกเวชศาสตร์ครอบครัว";    // ชื่อแผนก/จุดบริการ
-var NOTICE = "กรุณารอเรียกคิวตามลำดับ ขอบคุณที่ใช้บริการ";
+var NOTICE = "การเรียกคิวเข้าพบแพทย์อาจไม่เป็นไปตามลำดับคิว เนื่องจากมีผู้ป่วยที่มีอาการเร่งด่วน, ผู้ป่วยรอผลเลือด/เอ็กซเรย์ ขออภัยในความไม่สะดวกค่ะ";
 var POLL_MS = 3000;                       // รีเฟรชทุก 3 วินาที
 var MISSED_SHOWN = 16;                    // จำนวนคิว "เรียกไม่พบ" สูงสุดที่แสดง (2 คอลัมน์ x 8 แถว)
 var S_MISSED = "เรียกไม่พบ";             // สถานะที่จะแสดงในช่องด้านขวา
@@ -144,12 +144,16 @@ function render(){
 
   // แสดงเฉพาะคิวที่สถานะเป็น "เรียกไม่พบ" (เรียงตามลำดับในชีต)
   var missed = rows.filter(function(r){ return r.s === S_MISSED; });
-  var html = missed.slice(0, MISSED_SHOWN).map(function(r){ return '<div class="item">' + r.q + "</div>"; }).join("");
-  $("missTitle").textContent = missed.length > MISSED_SHOWN ? "เรียกไม่พบ (และอีก " + (missed.length - MISSED_SHOWN) + " คิว)" : "เรียกไม่พบ";
-  $("list").innerHTML = html || '<div class="empty">ไม่มีคิวที่เรียกไม่พบ</div>';
 
-  $("dot").classList.toggle("off", !ok);
-  $("stat").textContent = ok ? "เชื่อมต่อแล้ว" : "ขาดการเชื่อมต่อ กำลังลองใหม่";
+var html = missed.slice(0, MISSED_SHOWN).map(function(r){
+  return '<div class="item">' + r.q + "</div>";
+}).join("");
+
+$("missTitle").innerHTML = missed.length > MISSED_SHOWN
+  ? "เรียกไม่พบ / Queue not found (และอีก " + (missed.length - MISSED_SHOWN) + " คิว)"
+  : "เรียกไม่พบ / Queue not found";
+
+$("list").innerHTML = html || '<div class="empty">ไม่มีคิวที่เรียกไม่พบ / No queue not found</div>';
 }
 
 function clock(){
